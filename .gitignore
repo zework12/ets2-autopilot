@@ -1,0 +1,13 @@
+.venv/
+logs/
+data/
+__pycache__/
+plugin/build/
+build/
+dist/
+*.log
+config.json
+*.bak_repair
+depth/build/
+mods_src/
+*.npy

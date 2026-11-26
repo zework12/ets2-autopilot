@@ -1,0 +1,6 @@
+numpy
+onnxruntime-directml
+mss
+opencv-python-headless
+cryptography
+segno
