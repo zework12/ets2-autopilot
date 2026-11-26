@@ -30,7 +30,7 @@ _PAGE = r"""<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#14181e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -42,19 +42,19 @@ _PAGE = r"""<!doctype html>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Автопилот ETS2</title>
 <style>
-:root{/*VARS*/--r:14px;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
+:root{/*VARS*/--vh:1vh;--r:14px;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--panel);color:var(--fg);overflow:hidden;
   font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-user-select:none;user-select:none;
   touch-action:manipulation;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-#app{display:grid;grid-template-columns:clamp(270px,38vw,400px) 1fr;height:100dvh;height:100vh;
-  padding:0 var(--sr) 0 var(--sl)}
-@supports(height:100dvh){#app{height:100dvh}}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:clamp(260px,38%,400px) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);overflow:hidden;padding:0 var(--sr) 0 var(--sl);background:var(--panel)}
+#full{display:none}
 /* ---- левая колонка: пульт */
 #pult{background:var(--side);border-right:1px solid var(--edge);display:flex;flex-direction:column;
-  gap:clamp(6px,1.8vh,12px);padding:calc(var(--st) + clamp(8px,2.4vh,14px)) 14px calc(var(--sb) + 10px) 14px;
+  gap:clamp(6px,calc(var(--vh) * 1.8),12px);padding:calc(var(--st) + clamp(8px,calc(var(--vh) * 2.4),14px)) 14px calc(var(--sb) + 10px) 14px;
   min-height:0;overflow:hidden}
 .top{display:flex;align-items:center;gap:10px;min-height:34px}
 .bar{width:5px;align-self:stretch;border-radius:3px;background:var(--dim);transition:background .2s}
@@ -66,24 +66,24 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .icon svg{width:18px;height:18px}
 .modes{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;background:var(--panel);
   border:1px solid var(--edge);border-radius:13px;padding:4px}
-.modes button{height:clamp(40px,12vh,56px);border-radius:10px;font-weight:600;font-size:15px;color:var(--dim);
+.modes button{height:clamp(40px,calc(var(--vh) * 12),56px);border-radius:10px;font-weight:600;font-size:15px;color:var(--dim);
   border:1px solid transparent;transition:background .15s,color .15s}
 .modes button.on[data-mode=full]{background:var(--greendark);border-color:var(--green);color:var(--fg)}
 .modes button.on[data-mode=steer]{background:#16354d;border-color:var(--blue);color:var(--fg)}
 .modes button.on[data-mode=off]{background:var(--cardhi);border-color:var(--dim);color:var(--fg)}
 .modes button:active{transform:scale(.97)}
 .speed{display:flex;align-items:center;gap:12px;min-height:0}
-.num{font-size:clamp(44px,20vh,92px);font-weight:600;line-height:.9;font-variant-numeric:tabular-nums;
+.num{font-size:clamp(44px,calc(var(--vh) * 20),92px);font-weight:600;line-height:.9;font-variant-numeric:tabular-nums;
   letter-spacing:-.02em}
 .unit{color:var(--dim);font-size:13px;line-height:1.3}
 .unit b{display:block;color:var(--fg);font-size:15px;font-weight:600}
-.sign{margin-left:auto;width:clamp(42px,13vh,58px);height:clamp(42px,13vh,58px);border-radius:50%;
-  background:#fff;border:clamp(4px,1.3vh,6px) solid #e3262d;color:#111;display:grid;place-items:center;
-  font-weight:700;font-size:clamp(15px,5vh,21px);flex:none}
+.sign{margin-left:auto;width:clamp(42px,calc(var(--vh) * 13),58px);height:clamp(42px,calc(var(--vh) * 13),58px);border-radius:50%;
+  background:#fff;border:clamp(4px,calc(var(--vh) * 1.3),6px) solid #e3262d;color:#111;display:grid;place-items:center;
+  font-weight:700;font-size:clamp(15px,calc(var(--vh) * 5),21px);flex:none}
 .sign.none{visibility:hidden}
 .ceil{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:var(--card);
   border:1px solid var(--edge);border-radius:var(--r);padding:6px}
-.ceil button{width:clamp(48px,15vw,64px);height:clamp(38px,11vh,48px);border-radius:10px;background:var(--cardhi);
+.ceil button{width:58px;height:clamp(38px,calc(var(--vh) * 11),48px);border-radius:10px;background:var(--cardhi);
   border:1px solid var(--edge);font-size:18px;font-weight:600}
 .ceil button:active{background:var(--greendark);border-color:var(--green)}
 .ceil div{text-align:center}
@@ -128,7 +128,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .seg button{height:34px;min-width:42px;padding:0 11px;border-radius:8px;font-size:13px;font-weight:600;color:var(--dim);
   border:1px solid transparent}
 .seg button.on{background:var(--greendark);border-color:var(--green);color:var(--fg)}
-.sl{display:flex;align-items:center;gap:10px;flex:none;width:min(34vw,250px)}
+.sl{display:flex;align-items:center;gap:8px;flex:none;width:min(50%,280px)}
 .sl input{flex:1;min-width:0;height:34px;margin:0;background:none;-webkit-appearance:none;appearance:none}
 .sl input::-webkit-slider-runnable-track{height:6px;border-radius:3px;
   background:linear-gradient(90deg,var(--green) var(--p,0%),var(--track) var(--p,0%))}
@@ -137,7 +137,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .sl input::-moz-range-track{height:6px;border-radius:3px;background:var(--track)}
 .sl input::-moz-range-progress{height:6px;border-radius:3px;background:var(--green)}
 .sl input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--fg);border:0}
-.sl output{min-width:76px;text-align:right;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.sl output{min-width:66px;text-align:right;font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
 .btn{height:40px;padding:0 18px;border-radius:10px;background:var(--cardhi);border:1px solid var(--edge);
   font-weight:600;font-size:14px;flex:none}
 .btn.accent{background:var(--greendark);border-color:var(--green)}
@@ -154,14 +154,30 @@ pre.out{margin:0 0 12px;white-space:pre-wrap;font:12px/1.4 Consolas,ui-monospace
   background:var(--cardhi);border:1px solid var(--edge);border-radius:12px;padding:10px 16px;font-size:14px;
   transition:opacity .2s,transform .2s;pointer-events:none;z-index:6;max-width:80vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
-#turn{display:none}
 @media (orientation:portrait){
-  #app{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:auto;min-height:100vh}
-  html,body{overflow:auto}
-  #pult{border-right:0;border-bottom:1px solid var(--edge)}
+  html,body{overflow:auto;height:auto}
+  #app{position:static;display:block;padding:0}
+  #pult{border-right:0;border-bottom:1px solid var(--edge);padding-top:14px}
   .num{font-size:72px}
+  .modes button{height:52px}.sign{width:58px;height:58px;font-size:21px;border-width:6px}
+  .ceil button{height:46px}
+  .mini{height:170px;width:46%}
+  .info{flex:none}
   .pages{overflow:visible}
-  #turn{display:block;background:var(--warnbg);color:var(--orange);font-size:13px;padding:8px 14px;text-align:center}
+  .sl{width:100%}
+  .row{flex-wrap:wrap}
+  .row .ctl:not(.sw):not(.btn){margin-left:auto}
+  .row .sl{flex:1 1 100%}
+  .row .tx{flex:1 1 58%}
+  #fs{visibility:hidden}
+  #full{display:block;position:sticky;top:0;z-index:4;background:var(--warnbg);border-bottom:1px solid #5a3d16;
+    padding:calc(var(--st) + 10px) 14px 10px}
+  #full button{display:flex;width:100%;height:52px;align-items:center;justify-content:center;gap:10px;
+    border-radius:12px;background:var(--greendark);border:1px solid var(--green);font-size:17px;font-weight:600}
+  #full button svg{width:20px;height:20px}
+  #full p{margin:8px 2px 0;color:var(--orange);font-size:13px;line-height:1.4;text-align:center}
+  #full.ios button{display:none}
+  #full.ios p{margin-top:0;font-size:14px}
 }
 @media (max-height:340px){.msg .l2{display:none}}
 @media (max-width:960px){.chip+.chip{display:none}}
@@ -169,7 +185,9 @@ pre.out{margin:0 0 12px;white-space:pre-wrap;font:12px/1.4 Consolas,ui-monospace
 </style>
 </head>
 <body>
-<div id="turn">Поверни телефон боком — так удобнее.</div>
+<div id="full"><button id="fsbig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+  stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>На весь экран</button>
+  <p id="fullp">Экран повернётся боком. Если не повернулся — поверни телефон сам.</p></div>
 <div id="app">
   <section id="pult">
     <div class="top">
@@ -259,7 +277,6 @@ function build(){
   tabs.onclick=e=>{const b=e.target.closest("button");if(!b)return;buzz();
     for(const x of tabs.querySelectorAll("button"))x.classList.toggle("on",x===b);
     for(const p of pages.children)p.classList.toggle("on",p.dataset.k===b.dataset.k);pages.scrollTop=0};
-  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
   $("#fstip").innerHTML=ios?"<b>На весь экран:</b> «Поделиться» → «На экран „Домой“» — потом открывай с главного экрана."
     :"<b>На весь экран:</b> кнопка ⛶ слева сверху. Чтобы открывать одним касанием: меню браузера ⋮ → «Добавить на главный экран».";
 }
@@ -295,11 +312,11 @@ function drawMap(){
   const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
   const css=n=>getComputedStyle(document.documentElement).getPropertyValue("--"+n).trim();
   const M=S.map||{},span=M.span||90;
-  c.font="11px system-ui,sans-serif";c.fillStyle=css("dim");c.textAlign="right";c.fillText(Math.round(span)+" м",W-7,14);
+  c.font="11px system-ui,sans-serif";c.fillStyle=css("dim");c.textAlign="right";c.fillText(Math.round(span)+" м",W-7,15);
   // крен и уклон — внизу слева
   const roll=Math.abs(S.roll||0),rc=roll<3?css("green"):roll<6?css("orange"):css("red");
   c.textAlign="left";c.font="600 12px system-ui,sans-serif";c.fillStyle=rc;
-  c.fillText("крен "+roll.toFixed(1).replace(".",",")+"°",7,H-7);
+  c.fillText("крен "+roll.toFixed(1).replace(".",",")+"°",7,15);
   if(!S.game||!M.path){c.fillStyle=css("dim");c.textAlign="center";c.font="12px system-ui,sans-serif";
     c.fillText(S.game?"нет дороги":"нет игры",W/2,H/2);return}
   const sc=(H-40)/span,ox=W/2,oy=H-22,cl=v=>Math.max(6,Math.min(W-6,v));
@@ -325,16 +342,38 @@ $("#modes").onclick=e=>{const b=e.target.closest("button");if(!b)return;buzz();
 $("#up").onclick=()=>{buzz();if(S){S.max=Math.min(130,S.max+5);paint()}post("api/do",{action:"speed",arg:1})};
 $("#dn").onclick=()=>{buzz();if(S){S.max=Math.max(10,S.max-5);paint()}post("api/do",{action:"speed",arg:-1})};
 
-// на весь экран: кнопка или первое касание (в браузере; с главного экрана и так без рамок)
+// настоящая видимая высота (у мобильных браузеров calc(var(--vh) * 100) больше экрана из-за адресной строки)
+function fit(){const h=(window.visualViewport&&visualViewport.height)||innerHeight;
+  document.documentElement.style.setProperty("--vh",(h/100)+"px");
+  if(matchMedia("(orientation:landscape)").matches)window.scrollTo(0,0);
+  if(S)try{drawMap()}catch(e){}}
+addEventListener("resize",fit);addEventListener("orientationchange",()=>setTimeout(fit,250));
+if(window.visualViewport)visualViewport.addEventListener("resize",fit);
+fit();
+
+// на весь экран: кнопкой (сверху в вертикали, значок слева сверху боком); на iPhone такого нет — подсказка
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const standalone=matchMedia("(display-mode: fullscreen),(display-mode: standalone)").matches||navigator.standalone;
 const canFs=!!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
-function goFull(){const d=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)return;
+const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function goFull(){const d=document.documentElement;
+  const lock=()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}};
+  if(isFull()){lock();return}
   const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:"hide"});
-  Promise.resolve(p).then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})}
-if(standalone||!canFs)$("#fs").style.display="none";
-else{$("#fs").onclick=e=>{e.stopPropagation();goFull()};
-  document.addEventListener("pointerdown",function once(){document.removeEventListener("pointerdown",once,true);goFull()},true)}
-document.addEventListener("fullscreenchange",()=>{$("#fs").style.display=document.fullscreenElement?"none":""});
+  Promise.resolve(p).then(()=>{lock();setTimeout(fit,300)}).catch(()=>toast("браузер не дал открыть на весь экран"))}
+function fsUi(){const full=isFull()||standalone;
+  $("#fs").style.display=(full||!canFs)?"none":"";
+  const bar=$("#full");
+  if(full){bar.style.display="none";return}
+  bar.style.display="";
+  if(!canFs){bar.classList.add("ios");
+    $("#fullp").innerHTML=ios?"На весь экран: «Поделиться» → «На экран „Домой“», потом открывай с главного экрана. И поверни телефон боком."
+      :"Поверни телефон боком — так удобнее."}}
+$("#fs").onclick=e=>{e.stopPropagation();buzz();goFull()};
+$("#fsbig").onclick=e=>{e.stopPropagation();buzz();goFull()};
+document.addEventListener("fullscreenchange",()=>{fsUi();setTimeout(fit,200)});
+document.addEventListener("webkitfullscreenchange",()=>{fsUi();setTimeout(fit,200)});
+fsUi();
 
 fetch("api/schema",{cache:"no-store"}).then(r=>r.json()).then(j=>{schema=j;build();poll()})
   .catch(()=>{$("#lost").style.display="block";setTimeout(()=>location.reload(),3000)});

@@ -21,7 +21,7 @@ from tkinter import filedialog
 
 APP_NAME = "Автопилот ETS2"
 EXE = "ETS2 Autopilot.exe"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\ETS2Autopilot"
 DEFAULT_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Programs" / "ETS2 Autopilot"
 NO_WINDOW = 0x08000000
