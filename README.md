@@ -42,7 +42,7 @@
 - Отключается сразу, как только ты повернул руль или нажал тормоз.
 
 **Управление**
-- Значок у часов. Меню настроек — отдельное окно (Insert или значок).
+- Значок у часов. Окно настроек — обычное окно программы на WebView2: открывается сразу целиком по Insert или с значка, интерфейс тот же, что на телефоне.
 - **Меню на телефоне.** Программа сама поднимает страницу в домашней сети, без чужих серверов. Открой QR-код из меню, поверни телефон боком — и получишь режим, скорость, мини-карту и настройки. Ссылка у каждого своя: без ключа страница не открывается.
 - **Второй монитор.** Если он есть, программа предложит сделать его вспомогательным экраном.
 
@@ -83,7 +83,7 @@
 ```
 setup.bat                                   Python-окружение (.venv)
 plugin\build.bat                            плагин к игре (нужны Visual Studio Build Tools с C++)
-.venv\Scripts\python.exe -m pip install pyinstaller pystray pillow
+.venv\Scripts\python.exe -m pip install pyinstaller pystray pillow pywebview
 .venv\Scripts\python.exe packaging\build.py программа (dist\ETS2 Autopilot) и установщик (dist\ETS2-Autopilot-Setup.exe)
 ```
 
@@ -97,7 +97,7 @@ plugin\build.bat                            плагин к игре (нужны
 - `autopilot/route.py` — маршрут A* по полосам. `planner.py` — путь вперёд, развилки, перестроения.
 - `autopilot/control.py` — руль (pure pursuit с подстройкой под тягач) и педали.
 - `autopilot/vision.py` — машины впереди (YOLOX-S на видеокарте через DirectML).
-- `autopilot/remote.py` — страница для телефона. `panel.py` — второй монитор. `gamemod.py` — мод. `repair.py` — ремонт и перенос.
+- `autopilot/remote.py` — страница для телефона, `settings_window.py` — окно настроек на той же странице. `panel.py` — второй монитор. `gamemod.py` — мод. `repair.py` — ремонт и перенос.
 - `packaging/` — сборка exe и установщика.
 - `tools/sim.py`, `tools/fake_game.py` — проверка без игры на настоящей карте.
 
