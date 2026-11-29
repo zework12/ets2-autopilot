@@ -160,7 +160,7 @@ def _interp(x, xs, ys):
     return float(prev_y) if prev_y is not None else 0.0
 
 
-MODE_WORD = {OFF: ("ВЫКЛ", 20), FULL: ("ПОЛНЫЙ", 20), STEER: ("ТОЛЬКО РУЛЬ", 16)}
+MODE_WORD = {OFF: ("Выкл", 20), FULL: ("Полный", 20), STEER: ("Только руль", 16)}
 ALERT_WORDS = ("не ", "выключен", "ошибка", "ручник", "задняя")
 
 
@@ -381,9 +381,9 @@ class Overlay:
         # режим
         _round_rect(c, x + P(10), y + P(12), x + P(15), y + mh - P(12), P(2), fill=col, outline="")
         tx = x + P(26)
-        word, word_px = MODE_WORD.get(s.mode, (s.mode.upper(), 16))
+        word, word_px = MODE_WORD.get(s.mode, (s.mode.capitalize(), 16))
         title_y = cy - P(14) if compact else y + P(20)
-        c.create_text(tx, title_y, text="АВТОПИЛОТ", fill=DIM, anchor="w", font=_font(11, k, SEMI))
+        c.create_text(tx, title_y, text="Автопилот", fill=DIM, anchor="w", font=_font(12, k))
         c.create_text(tx, cy + P(8) if compact else y + P(43), text=word, fill=col, anchor="w",
                       font=_font(word_px - (2 if compact else 0), k, SEMI))
         if not compact and s.game and s.lane:

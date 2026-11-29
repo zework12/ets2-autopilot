@@ -21,7 +21,7 @@ from tkinter import filedialog
 
 APP_NAME = "Автопилот ETS2"
 EXE = "ETS2 Autopilot.exe"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 REG_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\ETS2Autopilot"
 DEFAULT_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Programs" / "ETS2 Autopilot"
 NO_WINDOW = 0x08000000
@@ -349,7 +349,7 @@ class Setup:
         cy = h // 2
         c.delete("all")
         rrect(c, P(20), P(14), P(25), h - P(14), P(2), fill=GREEN, outline="")
-        c.create_text(P(38), P(22), text="АВТОПИЛОТ ETS2", fill=DIM, anchor="w", font=F(11, FONT_B))
+        c.create_text(P(38), P(22), text="Автопилот ETS2", fill=DIM, anchor="w", font=F(12))
         c.create_text(P(38), P(42), text=self.title, fill=FG, anchor="w", font=F(19, FONT_B))
         x = w - P(20)
         if self.closable:
@@ -360,17 +360,8 @@ class Setup:
             c.create_line(cx - d, cy - d, cx + d, cy + d, fill=xc, width=max(2, P(2)), capstyle="round")
             c.create_line(cx - d, cy + d, cx + d, cy - d, fill=xc, width=max(2, P(2)), capstyle="round")
             x = w - P(64)
-        # плашка версии — как плашки состояния в меню
-        f1, f2 = F(12), F(12, FONT_B)
-        wc = tkfont.Font(root=c, font=f1).measure("версия ")
-        wv = tkfont.Font(root=c, font=f2).measure(VERSION)
-        ch = P(28)
-        x1 = x - (P(12) + P(16) + wc + wv + P(13))
-        rrect(c, x1, cy - ch // 2, x, cy + ch // 2, ch // 2, fill=CARD, outline=EDGE)
-        dx = x1 + P(12)
-        c.create_oval(dx, cy - P(4), dx + P(8), cy + P(4), fill=GREEN, outline="")
-        c.create_text(dx + P(16), cy, text="версия", fill=DIM, anchor="w", font=f1)
-        c.create_text(dx + P(16) + wc, cy, text=VERSION, fill=FG, anchor="w", font=f2)
+        # версия — просто подпись справа
+        c.create_text(x - P(16), cy, text=f"версия {VERSION}", fill=DIM, anchor="e", font=F(12))
         c.create_line(0, h - 1, w, h - 1, fill=EDGE)
 
     def _set_title(self, title, closable=True):
@@ -384,7 +375,7 @@ class Setup:
                 ch.destroy()
 
     def _section(self, text, top=0):
-        label(self.page, text.upper(), fg=FAINT, size=11, bold=True, bg=PANEL).pack(anchor="w", padx=P(4),
+        label(self.page, text, fg=DIM, size=13, bg=PANEL).pack(anchor="w", padx=P(4),
                                                                                     pady=(P(top), P(8)))
 
     def _buttons(self, *specs):
@@ -462,7 +453,7 @@ class Setup:
         self.msg.pack(side="left", anchor="s", pady=(0, P(6)))
         self.bar = Progress(card.body, card.inner_w)
         self.bar.pack(anchor="w", pady=(P(14), P(16)))
-        label(card.body, "КУДА", fg=FAINT, size=11, bold=True).pack(anchor="w")
+        label(card.body, "Куда", fg=DIM, size=12).pack(anchor="w")
         label(card.body, self.dir.get(), fg=DIM, size=12, wraplength=card.inner_w).pack(anchor="w", pady=(P(2), 0))
         self._note("Не закрывай окно — обычно это меньше минуты.")
         if self.preview:

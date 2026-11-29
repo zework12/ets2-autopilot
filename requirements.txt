@@ -4,3 +4,4 @@ mss
 opencv-python-headless
 cryptography
 segno
+pywebview

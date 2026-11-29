@@ -92,6 +92,10 @@ def uninstall():
 
 
 def main():
+    if "--settings-window" in sys.argv:          # окно настроек в своём процессе (settings_window.py)
+        from .settings_window import child_main
+        child_main(sys.argv[sys.argv.index("--settings-window") + 1])
+        return
     from .paths import ensure_dirs
     ensure_dirs()
     _quiet_streams()
@@ -151,21 +155,26 @@ def main():
     else:
         import tkinter as tk
 
-        from .menu import Menu
         from .overlay import Overlay
 
         root = tk.Tk()
         root.withdraw()
         Overlay(root, app)
-        menu = Menu(root, app, on_exit=root.quit)
         # меню на телефоне (свой веб-сервер в домашней сети) и вспомогательный экран на втором мониторе
-        app.remote = app.screens = None
+        app.remote = app.screens = app.settings_ui = None
         try:
             from .remote import Remote
             app.remote = Remote(app, root)
             app.remote.start()          # первый раз Windows может спросить про брандмауэр — решает пользователь
         except Exception:
             traceback.print_exc()
+        # окно настроек — обычное окно программы на WebView2; не поднялось — прежнее меню на Tk
+        from .settings_window import SettingsUI
+        rem = app.remote
+        menu = SettingsUI(root, app, rem.local_url if rem is not None and rem.local_port else (lambda: ""))
+        if rem is None or not rem.local_port:
+            menu._fail()
+        app.settings_ui = menu
         try:
             from .panel import Screens
             app.screens = Screens(root, app)
@@ -189,7 +198,7 @@ def main():
         if first_run or "--menu" in sys.argv:
             root.after(600, menu.open)
         else:
-            root.after(4000, menu.prebuild)     # окно меню собрать заранее — Insert открывает его сразу
+            root.after(1500, menu.prebuild)     # окно настроек загрузить заранее — Insert открывает его сразу
         k = cfg.keys
         from .app import key_label
         print(f"Автопилот запущен. {key_label(k.menu)} — меню, {key_label(k.toggle)} — вкл/выкл, "
@@ -204,6 +213,10 @@ def main():
             pass
         try:
             app.remote.stop()
+        except Exception:
+            pass
+        try:
+            menu.quit()
         except Exception:
             pass
     app.stop.set()

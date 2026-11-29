@@ -58,7 +58,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   min-height:0;overflow:hidden}
 .top{display:flex;align-items:center;gap:10px;min-height:34px}
 .bar{width:5px;align-self:stretch;border-radius:3px;background:var(--dim);transition:background .2s}
-.cap{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+.cap{font-size:12px;color:var(--dim)}
 .ttl{font-size:17px;font-weight:600;line-height:1.15}
 .top .grow{flex:1;min-width:0}
 .icon{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--edge);
@@ -79,7 +79,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .unit b{display:block;color:var(--fg);font-size:15px;font-weight:600}
 .sign{margin-left:auto;width:clamp(42px,calc(var(--vh) * 13),58px);height:clamp(42px,calc(var(--vh) * 13),58px);border-radius:50%;
   background:#fff;border:clamp(4px,calc(var(--vh) * 1.3),6px) solid #e3262d;color:#111;display:grid;place-items:center;
-  font-weight:700;font-size:clamp(15px,calc(var(--vh) * 5),21px);flex:none}
+  font-weight:600;font-size:clamp(15px,calc(var(--vh) * 5),21px);flex:none}
 .sign.none{visibility:hidden}
 .ceil{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;background:var(--card);
   border:1px solid var(--edge);border-radius:var(--r);padding:6px}
@@ -104,7 +104,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #set{display:flex;flex-direction:column;min-width:0;min-height:0}
 .tabs{display:flex;gap:6px;padding:calc(var(--st) + 10px) 14px 10px 14px;border-bottom:1px solid var(--edge);min-width:0}
 .tabs button{flex:none}
-.modhint{color:var(--orange);font-weight:600;font-size:13px;line-height:1.4;padding:12px 0}
+.modhint{color:var(--dim);font-size:13px;line-height:1.4;padding:12px 0}
 .tabs button{height:38px;padding:0 16px;border-radius:10px;color:var(--dim);font-weight:600;font-size:14px;
   border:1px solid transparent}
 .tabs button.on{background:var(--card);border-color:var(--edge);color:var(--fg);box-shadow:inset 3px 0 0 var(--green)}

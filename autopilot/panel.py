@@ -137,7 +137,7 @@ class StatusBox:
         top = tk.Canvas(f, width=width, height=P(54), bg=SIDE, highlightthickness=0, bd=0)
         top.pack(side="top", anchor="w")
         self.bar = _rrect(top, 0, P(8), P(5), P(50), P(2), fill=DIM, outline="")
-        top.create_text(P(18), P(18), text="АВТОПИЛОТ ETS2", fill=DIM, anchor="w", font=F(11, FONT_B))
+        top.create_text(P(18), P(18), text="Автопилот ETS2", fill=DIM, anchor="w", font=F(12))
         self.title = top.create_text(P(18), P(40), text="", fill=FG, anchor="w", font=F(19, FONT_B))
         self.top = top
         self.modes = ModeBar(f, app, width, P(62))
@@ -160,7 +160,7 @@ class StatusBox:
         Button(ceil, "  +5  ", lambda: actions.speed_step(app, 5), bg=SIDE).pack(side="right")
         mid = tk.Frame(ceil, bg=SIDE)
         mid.pack(side="left", expand=True)
-        _lbl(mid, SIDE, "ПОТОЛОК", FAINT, F(11, FONT_B), anchor="center").pack()
+        _lbl(mid, SIDE, "Потолок", DIM, F(12), anchor="center").pack()
         self.max = _lbl(mid, SIDE, "", FG, F(17, FONT_B), anchor="center")
         self.max.pack()
 
@@ -354,11 +354,11 @@ class Panel:
         for i, (key, title) in enumerate(SECTIONS):
             col = tk.Frame(body, bg=PANEL, width=col_w)
             col.pack(side="left", fill="y", anchor="n", padx=(0 if i == 0 else P(18), 0))
-            _lbl(col, PANEL, title.upper(), FAINT, F(11, FONT_B)).pack(side="top", anchor="w", padx=P(4),
+            _lbl(col, PANEL, title, DIM, F(13)).pack(side="top", anchor="w", padx=P(4),
                                                                         pady=(0, P(7)))
             if key == "service":
                 _lbl(col, PANEL, "Для полного функционала включи мод «Автопилот: деньги, мощность, руль» в "
-                     "менеджере модов игры.", ORANGE, F(12, FONT_B), wraplength=col_w).pack(
+                     "менеджере модов игры.", DIM, F(12), wraplength=col_w).pack(
                          side="top", anchor="w", padx=P(4), pady=(0, P(8)))
             self.live += build_controls(col, app, [c for c in ctrls if c["sec"] == key], col_w, hints=hints,
                                         on_change=self._changed)
@@ -440,7 +440,7 @@ class QrWindow:
         set_scale(root, app.cfg)
         t, body, show = _dialog(root, monitor_rect(app.cfg.monitor), P(560))
         self.top = t
-        _lbl(body, PANEL, "АВТОПИЛОТ ETS2", DIM, F(11, FONT_B)).pack(anchor="w")
+        _lbl(body, PANEL, "Автопилот ETS2", DIM, F(12)).pack(anchor="w")
         _lbl(body, PANEL, "Меню на телефоне", FG, F(21, FONT_B)).pack(anchor="w", pady=(P(2), P(14)))
         row = tk.Frame(body, bg=PANEL)
         row.pack(fill="x")
@@ -497,7 +497,7 @@ class AskWindow:
         set_scale(root, app.cfg)
         t, body, show = _dialog(root, rect, P(520))
         self.top, self.answer = t, answer
-        _lbl(body, PANEL, "АВТОПИЛОТ ETS2", DIM, F(11, FONT_B)).pack(anchor="w")
+        _lbl(body, PANEL, "Автопилот ETS2", DIM, F(12)).pack(anchor="w")
         _lbl(body, PANEL, "Обнаружен второй монитор", FG, F(21, FONT_B)).pack(anchor="w", pady=(P(2), P(10)))
         _lbl(body, PANEL, "Сделать его вспомогательным экраном? На нём будет панель автопилота: режим, скорость, "
              "что происходит и быстрые настройки. Щелчки по ней не забирают фокус у игры.\n"

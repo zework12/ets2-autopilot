@@ -71,6 +71,7 @@ class FakeApp:
         self.menu_open = False
         self.menu_request = False
         self.kb = SimpleNamespace(paused=False, block=set())
+        self.watch = SimpleNamespace(axis_threshold=0.08)
         self.log = []
 
     def set_vision(self, on):
@@ -153,6 +154,38 @@ def main():
     app.remote = rem
     print("сервер:", rem.start(), rem.error, flush=True)
     print("ссылка:", rem.url(), flush=True)
+    print("окно настроек:", rem.local_url(), flush=True)
+    (Path(__file__).resolve().parents[1] / "logs" / "_desk_url.txt").write_text(rem.local_url(), encoding="utf-8")
+    missing = [it["id"] for sec in __import__("autopilot.desk", fromlist=["layout"]).layout()
+               for cd in sec["cards"] for it in cd["items"] if it["t"] == "ctl" and it["id"] not in rem.by_id]
+    print("нет настроек для строк:", missing, flush=True)
+    app.settings_ui = None
+    if "--window" in args:
+        from autopilot.settings_window import SettingsUI
+        app.settings_ui = SettingsUI(root, app, rem.local_url)
+        app.settings_ui.prebuild()
+        out = Path(__file__).resolve().parents[1] / "logs"
+
+        def shot(step=0):
+            ui = app.settings_ui
+            if step == 0:
+                print("окно готово:", ui.ready, "не вышло:", ui.failed, flush=True)
+                t0 = time.perf_counter()
+                ui.open()
+                ui._t_open = t0
+                root.after(1200, lambda: shot(1))
+            elif step == 1:
+                import ctypes
+                from autopilot.settings_window import TITLE
+                h = ctypes.windll.user32.FindWindowW(None, TITLE)
+                print("окно:", h, flush=True)
+                if h:
+                    snap_window(h, out / "_desk_window.png")
+                    for sec in ("driving", "service"):
+                        pass
+                ui.hide()
+                print("спрятано", flush=True)
+        root.after(9000, shot)
     if SNAP:
         SNAP.mkdir(parents=True, exist_ok=True)
         # окна невидимые (прозрачность 0), щелчки проходят сквозь них, фокус не берут — экран

@@ -463,7 +463,7 @@ class Card(tk.Canvas):
     def __init__(self, parent, width, bg=PANEL):
         super().__init__(parent, width=width, height=P(40), bg=bg, highlightthickness=0, bd=0)
         self.w = width
-        self.padx, self.pady = P(18), P(14)
+        self.padx, self.pady = P(20), P(16)
         self.inner_w = width - 2 * self.padx
         self.body = tk.Frame(self, bg=CARD)
         self.create_window(self.padx, self.pady, window=self.body, anchor="nw", width=self.inner_w)
@@ -562,7 +562,7 @@ class Header(tk.Canvas):
         w, h = self.w, self.h
         cy = h // 2
         _rrect(self, P(20), P(14), P(25), h - P(14), P(2), fill=color, outline="")
-        self.create_text(P(38), P(22), text="АВТОПИЛОТ ETS2", fill=DIM, anchor="w", font=F(11, FONT_B))
+        self.create_text(P(38), P(22), text="Автопилот ETS2", fill=DIM, anchor="w", font=F(12))
         self.create_text(P(38), P(42), text="Настройки", fill=FG, anchor="w", font=F(19, FONT_B))
         # строка состояния — плашки справа налево
         f1, f2 = F(12), F(12, FONT_B)
@@ -1083,7 +1083,7 @@ class Menu:
         """Карточка с заголовком над ней."""
         top = P(2) if not self._cards else P(16)
         if title:
-            _lbl(self.page, PANEL, title.upper(), FAINT, F(11, FONT_B)).pack(side="top", anchor="w",
+            _lbl(self.page, PANEL, title, DIM, F(13)).pack(side="top", anchor="w",
                                                                            padx=P(4), pady=(top, P(7)))
             top = 0
         card = Card(self.page, self.page_w)
@@ -1196,7 +1196,7 @@ class Menu:
     def _sec_functions(self):
         a = self.app
         c = self._card()
-        _lbl(c.body, CARD, MOD_HINT, ORANGE, F(13, FONT_B), wraplength=c.inner_w).pack(side="top", fill="x")
+        _lbl(c.body, CARD, MOD_HINT, DIM, F(13), wraplength=c.inner_w).pack(side="top", fill="x")
         c = self._card("Режим")
         self._func(c, "Автопилот: руль и скорость", "Ведёт по полосе, держит скорость и дистанцию.",
                    lambda: a.mode == FULL, lambda v: self._set_mode(FULL, v), "toggle")
@@ -1373,7 +1373,7 @@ class Menu:
     # ---- Сервис
     def _sec_service(self):
         c = self._card("Мод автопилота для игры")
-        lb_mod = _lbl(c.body, CARD, MOD_HINT, ORANGE, F(13, FONT_B), wraplength=c.inner_w)
+        lb_mod = _lbl(c.body, CARD, MOD_HINT, DIM, F(13), wraplength=c.inner_w)
         lb_mod.pack(side="top", fill="x")
 
         def _bg_set(key, v):
@@ -1649,103 +1649,13 @@ class Menu:
 
     # ---- зеркала
     def _calibrate_mirrors(self):
-        """Снимок экрана без меню: пользователь обводит левое и правое зеркало."""
-        import cv2
-        import mss
-        import numpy as np
-        via_grab = self.grab is not None
-        if via_grab:
-            if self.app.mode != OFF:
-                self.note("зеркала отмечают настоящей мышью — сначала останови тягач и выключи автопилот", 8)
-                return
-            # дальше нужна настоящая мышь и фокус: перехват снимаем, меню после разметки закроется
-            self._grab_stop()
-            self.nofocus = False
-            self.app.menu_open = True
-        win = self.win
-        win.withdraw()
-        self.root.update()
-        time.sleep(0.35)
-        from .overlay import monitor_rect
-        mx, my, mw, mh = monitor_rect(self.cfg.monitor)
-        with mss.mss() as sct:
-            img = np.asarray(sct.grab({"left": mx, "top": my, "width": mw, "height": mh}))[:, :, :3]
-        scale = 2 if mw > 1400 else 1
-        small = cv2.resize(img, (mw // scale, mh // scale), interpolation=cv2.INTER_AREA)
-        path = LOGS / "_mirrors.png"
-        path.parent.mkdir(exist_ok=True)
-        cv2.imwrite(str(path), small)
-        if not via_grab:
-            win.deiconify()
-
-        top = tk.Toplevel(self.root, bg=PANEL)
-        top.overrideredirect(True)
-        top.attributes("-topmost", True)
-        cw, ch = mw // scale, mh // scale
-        top.geometry(f"{cw}x{ch + 44}+{mx + (mw - cw) // 2}+{my + (mh - ch - 44) // 2}")
-        photo = tk.PhotoImage(file=str(path))
-        cv = tk.Canvas(top, width=cw, height=ch, highlightthickness=0, bd=0, cursor="crosshair")
-        cv.pack()
-        cv.create_image(0, 0, image=photo, anchor="nw")
-        cv.photo = photo
-        hint = tk.Label(top, text="", bg=PANEL, fg=FG, font=(FONT_B, -16))
-        hint.pack(fill="x", pady=8)
-        sides = ["left", "right"]
-        names = {"left": "ЛЕВОЕ", "right": "ПРАВОЕ"}
-        state = {"i": 0, "start": None, "rect": None, "done": {}}
-        for side in sides:                                  # текущие области — пунктиром
-            fr = getattr(self.cfg, f"mirror_{side}")
-            cv.create_rectangle(fr[0] * cw, fr[1] * ch, fr[2] * cw, fr[3] * ch, outline="#7f8b98", dash=(4, 4))
-
-        def show_hint():
-            if state["i"] < len(sides):
-                hint.config(text=f"Обведи {names[sides[state['i']]]} зеркало (зажми и тяни). Esc — отмена, "
-                                 f"пробел — оставить как было")
-        show_hint()
-
-        def press(e):
-            state["start"] = (e.x, e.y)
-            state["rect"] = cv.create_rectangle(e.x, e.y, e.x, e.y, outline=GREEN, width=2)
-
-        def drag(e):
-            if state["rect"] is not None:
-                x0, y0 = state["start"]
-                cv.coords(state["rect"], x0, y0, e.x, e.y)
-
-        def release(e):
-            if state["start"] is None:
-                return
-            x0, y0 = state["start"]
-            x1, x2 = sorted((x0, e.x))
-            y1, y2 = sorted((y0, e.y))
-            state["start"] = None
-            if x2 - x1 < 15 or y2 - y1 < 15:
-                cv.delete(state["rect"])
-                return
-            state["done"][sides[state["i"]]] = [round(x1 / cw, 4), round(y1 / ch, 4), round(x2 / cw, 4), round(y2 / ch, 4)]
-            nxt()
-
-        def nxt(_=None):
-            state["i"] += 1
-            if state["i"] >= len(sides):
-                for side, fr in state["done"].items():
-                    setattr(self.cfg, f"mirror_{side}", fr)
-                self.cfg.save()
-                self.note("зеркала отмечены" if state["done"] else "зеркала без изменений", 5)
-                top.destroy()
-            else:
-                show_hint()
-
-        cv.bind("<ButtonPress-1>", press)
-        cv.bind("<B1-Motion>", drag)
-        cv.bind("<ButtonRelease-1>", release)
-        top.bind("<space>", nxt)
-        top.bind("<Escape>", lambda e: top.destroy())
-        if via_grab:
-            top.bind("<Destroy>", lambda e: self.root.after(0, self.close) if e.widget is top else None)
-            top.update_idletasks()
-            _to_front(_user32.GetParent(top.winfo_id()) or top.winfo_id())
-        top.focus_force()
+        """Снимок экрана без меню: пользователь обводит левое и правое зеркало (mirrors.py)."""
+        from .mirrors import calibrate
+        if self.win is not None:
+            self.win.withdraw()
+        self.shown = False
+        self.app.menu_open = False
+        calibrate(self.root, self.app, lambda t: self.note(t, 5), on_done=self.open)
 
     # ---- сервис
     def _run_check(self):

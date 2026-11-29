@@ -33,7 +33,7 @@ def build_app():
     data = [(ROOT / "models" / "yolox_s.onnx", "models"), (ROOT / "models" / "yolop-640-640.onnx", "models"),
             (ROOT / "plugin" / "build" / "ets2ap.dll", "plugin"), (PK / "seed" / "obstacles.json", "data")]
     args = ["--windowed", "--name", "ETS2 Autopilot", "--icon", str(PK / "icon.ico"),
-            "--hidden-import", "pystray._win32", "--hidden-import", "segno", "--collect-binaries", "onnxruntime",
+            "--hidden-import", "pystray._win32", "--hidden-import", "segno", "--collect-all", "webview", "--hidden-import", "clr", "--hidden-import", "clr_loader", "--collect-binaries", "onnxruntime",
             "--exclude-module", "matplotlib", "--exclude-module", "scipy", "--exclude-module", "pandas"]
     for src, dst in data:
         if not src.exists():

@@ -204,6 +204,16 @@ def _private(ip: str) -> bool:
     return a.is_private or a.is_loopback or a.is_link_local
 
 
+def _loopback(ip: str) -> bool:
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    if a.version == 6 and a.ipv4_mapped:
+        a = a.ipv4_mapped
+    return a.is_loopback
+
+
 def guess_ips() -> list[str]:
     """Адреса ноутбука в домашней сети (без PowerShell, быстро): сначала 192.168.*, потом 10.*, 172.16–31.*"""
     ips = set()
@@ -310,9 +320,17 @@ class Remote:
         self.cfg = app.cfg
         self.root = root
         self.ctrls = controls(app)
-        self.by_id = {c["id"]: c for c in self.ctrls}
+        from .desk import Desk, extra_controls
+        self.extra = [c for c in extra_controls(app) if c["id"] not in {x["id"] for x in self.ctrls}]
+        self.all_ctrls = self.ctrls + self.extra
+        self.by_id = {c["id"]: c for c in self.all_ctrls}
+        self.desk = Desk(app, self)
         self.httpd: ThreadingHTTPServer | None = None
         self.port = 0
+        # окно настроек на этом же компьютере ходит на свой адрес 127.0.0.1 — он работает всегда,
+        # даже когда меню на телефоне выключено
+        self.local_httpd: ThreadingHTTPServer | None = None
+        self.local_port = 0
         self.error = ""
         self.net: dict | None = None
         self.last_client: tuple[str, float] | None = None
@@ -336,6 +354,24 @@ class Remote:
     def running(self) -> bool:
         return self.httpd is not None
 
+    def local_url(self, page: str = "desk") -> str:
+        return f"http://127.0.0.1:{self.local_port}/{self.cfg.remote_key}/{page}"
+
+    def start_local(self) -> bool:
+        if self.local_httpd is not None:
+            return True
+        if not self.cfg.remote_key:
+            self.cfg.remote_key = secrets.token_urlsafe(16)
+        try:
+            h = ThreadingHTTPServer(("127.0.0.1", 0), _make_handler(self))
+        except OSError:
+            return False
+        h.daemon_threads = True
+        self.local_httpd, self.local_port = h, h.server_address[1]
+        threading.Thread(target=h.serve_forever, kwargs={"poll_interval": 0.5}, name="remote-local",
+                         daemon=True).start()
+        return True
+
     def refresh_net(self, wait: bool = False):
         def job():
             self.net = net_check()
@@ -346,6 +382,7 @@ class Remote:
 
     # ---- запуск
     def start(self) -> bool:
+        self.start_local()
         if self.httpd is not None:
             return True
         if not self.cfg.remote:
@@ -378,6 +415,9 @@ class Remote:
     def new_key(self):
         self.cfg.remote_key = secrets.token_urlsafe(16)
         self.cfg.save()
+        ui = getattr(self.app, "settings_ui", None)
+        if ui is not None:
+            ui.navigate(self.local_url())
 
     # ---- выполнение в потоке окна
     def _pump(self):
@@ -424,6 +464,14 @@ class Remote:
         if c["kind"] == "slider":
             v = float(value)
             v = max(c["lo"], min(c["hi"], round(round(v / c["step"]) * c["step"], 6)))
+        elif c["kind"] == "choice" and c.get("dyn"):
+            try:
+                v = int(value)
+            except (TypeError, ValueError):
+                return "нет такого варианта"
+            scr = getattr(self.app, "screens", None)
+            if not 1 <= v <= max(1, scr.count() if scr is not None else 1):
+                return "нет такого монитора"
         elif c["kind"] == "choice":
             opts = [o[0] for o in c["options"]]
             if value not in opts:
@@ -446,7 +494,7 @@ class Remote:
             r = self.call(lambda: actions.speed_step(app, d))
             self.save_soon()
             return r
-        return "нет такой команды"
+        return self.desk.action(name, arg)
 
     def icon(self, size: int) -> bytes:
         if size not in self._icons:
@@ -459,6 +507,7 @@ class Remote:
 
 def _make_handler(rem: Remote):
     from .remote_page import page_html, manifest
+    from . import desk_page
 
     class H(BaseHTTPRequestHandler):
         server_version = "ETS2AP"
@@ -494,7 +543,8 @@ def _make_handler(rem: Remote):
                 return None
             if not hmac.compare_digest(parts[1].encode(), str(rem.cfg.remote_key).encode()):
                 return None
-            rem.last_client = (self.client_address[0], time.time())
+            if not _loopback(self.client_address[0]):        # своё окно настроек — не «телефон на связи»
+                rem.last_client = (self.client_address[0], time.time())
             return parts[2] if len(parts) > 2 else ""
 
         def _nf(self):
@@ -514,15 +564,28 @@ def _make_handler(rem: Remote):
                                   {"Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                                    "script-src 'self' 'unsafe-inline'; img-src 'self' data:; "
                                    "connect-src 'self'; frame-ancestors 'none'"})
+            if r == "desk" and _loopback(self.client_address[0]):
+                return self._send(200, desk_page.page_html().encode("utf-8"), "text/html; charset=utf-8",
+                                  {"Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                                   "script-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                                   "connect-src 'self'; frame-ancestors 'none'"})
+            if r == "qr.png":
+                return self._send(200, qr_png(rem.url(), scale=6), "image/png")
             if r == "manifest.json":
                 return self._send(200, manifest().encode("utf-8"), "application/manifest+json")
             if r in ("icon-192.png", "icon-512.png", "apple-touch-icon.png"):
                 size = 512 if "512" in r else 180 if "apple" in r else 192
                 return self._send(200, rem.icon(size), "image/png", {"Cache-Control": "max-age=86400"})
+            q = self.path.split("?", 1)[1] if "?" in self.path else ""
             if r == "api/schema":
+                if "ui=desk" in q:
+                    from .desk import layout
+                    return self._json({"sections": rem.call(layout), "controls": public_schema(rem.all_ctrls)})
                 return self._json({"sections": SECTIONS, "controls": public_schema(rem.ctrls)})
             if r == "api/state":
                 try:
+                    if "full=1" in q:
+                        return self._json({**state(rem.app, rem.all_ctrls), **rem.desk.extras()})
                     return self._json(state(rem.app, rem.ctrls))
                 except Exception as exc:
                     return self._json({"error": str(exc)}, 500)
